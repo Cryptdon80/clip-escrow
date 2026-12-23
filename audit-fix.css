@@ -19,3 +19,6 @@ header.nav{height:60px!important;min-height:60px!important;padding-top:6px!impor
 .hero .lede{color:#e5e7eb!important}
 .cl-word{color:rgba(255,255,255,.82)!important;text-shadow:0 1px 12px rgba(0,0,0,.55)}
 .cl-verb{color:#fff!important;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+
+/* burger far right */
+header .menu-btn,header .burger,header .cl-burger,header .hamburger{margin-left:auto!important}
