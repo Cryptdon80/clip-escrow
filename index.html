@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" data-mechanism="spectral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipEscrow. Brand funds locked until the views are proven.</title>
+<meta name="description" content="A simulated escrow state machine for clipping campaigns. Brand funds lock first, release only on approved view proof. Prototype for Arbitrum Open House, no real chain claim.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="nav-variety.css">
+<link rel="stylesheet" href="web3.css">
+<link rel="stylesheet" href="mechanism.css">
+<link rel="stylesheet" href="crypto-dash.css"><link rel="stylesheet" href="chainlink.css"><link rel="stylesheet" href="audit-fix.css"></head>
+<body>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="ClipEscrow home">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/><circle cx="18.5" cy="5.5" r="2.5" fill="#fbbf24" stroke="none"/></svg></span>
+    Clip<span>Escrow</span>
+  </a>
+  <nav class="links" aria-label="Main">
+    <a href="#vault">Vault</a><a href="#how">How it works</a><a href="#proof">Proof</a><a href="#contract">Contract plan</a>
+  </nav>
+  <div class="nav-actions">
+    <span class="net-pill"><i></i>Simulated. No chain yet</span>
+    <button class="btn btn-primary btn-sm" id="navWallet" type="button">Connect wallet</button>
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+  </button>
+  <nav aria-label="Menu">
+    <a href="#vault">Vault <span aria-hidden="true">&#8594;</span></a>
+    <a href="#how">How it works <span aria-hidden="true">&#8594;</span></a>
+    <a href="#proof">Proof <span aria-hidden="true">&#8594;</span></a>
+    <a href="#contract">Contract plan <span aria-hidden="true">&#8594;</span></a>
+  </nav>
+  <p class="menu-note">Prototype state machine. Funds shown are simulated USDG, nothing moves on chain in this build.</p>
+</div>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span>For clipping campaigns that pay per verified view</p>
+      <h1>Funds lock first.<br>Views prove it.<br><em>Then</em> money moves.</h1>
+      <p class="lede">Brands fund a campaign pool up front. Clippers post knowing the money already exists. The pool releases only when a reviewer approves real view proof, at a published CPM rate anyone can recompute.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#vault">Run the vault demo</a>
+        <a class="btn btn-ghost" href="#proof">See the proof</a>
+      </div>
+      <ul class="hero-stats">
+        <li><strong id="statLocked">500</strong><span>USDG locked in demo</span></li>
+        <li><strong>1.50</strong><span>USDG per 1,000 views</span></li>
+        <li><strong>10</strong><span>escrow states, guarded</span></li>
+      </ul>
+    </div>
+
+    <div class="stage" id="stage" aria-label="Live escrow vault preview">
+      <div class="vault-card" id="vaultCard">
+        <div class="vault-top">
+          <span class="vault-id" id="heroId">CE-DEMO</span>
+          <span class="state-pill" id="heroState">FUNDED</span>
+        </div>
+        <div class="filmstrip" aria-hidden="true">
+          <div class="frames"><span></span><span></span><span class="play"></span><span></span><span></span></div>
+        </div>
+        <p class="vault-title" id="heroTitle">Sneaker drop clips</p>
+        <div class="vault-bar" aria-hidden="true"><i id="heroBar"></i></div>
+        <div class="vault-nums">
+          <div><span>Locked</span><strong id="heroLocked">500.00</strong></div>
+          <div><span>Released</span><strong id="heroReleased">0.00</strong></div>
+          <div><span>Still held</span><strong id="heroHeld">500.00</strong></div>
+        </div>
+        <div class="coin coin-a" aria-hidden="true">$</div>
+        <div class="coin coin-b" aria-hidden="true">$</div>
+        <div class="lock-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        </div>
+      </div>
+      <p class="stage-note">Move your pointer over the vault. Every number mirrors the simulator below.</p>
+    </div>
+  </section>
+
+  <section class="section" id="vault">
+    <div class="section-head reveal">
+      <p class="eyebrow">The vault simulator</p>
+      <h2>One escrow, three roles, zero trust-me payouts</h2>
+      <p>Connect a demo wallet, fund a campaign, submit a clip, attach view proof, approve it, release. Try to cheat the order. The state machine refuses, and says why.</p>
+    </div>
+
+    <div class="wallet-bar reveal">
+      <div class="wallet-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.2" fill="currentColor"/></svg>
+        <div><strong id="walletLabel">No wallet connected</strong><span id="walletSub">Wallet first, like a real Web3 product. Demo wallets only, no signing.</span></div>
+      </div>
+      <div class="wallet-actions">
+        <input id="walletInput" type="text" placeholder="Paste a 0x address" autocomplete="off" spellcheck="false">
+        <button class="btn btn-ghost btn-sm" id="connectBtn" type="button">Connect</button>
+        <button class="btn btn-primary btn-sm" id="demoWalletBtn" type="button">Use demo brand wallet</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <form class="panel reveal" id="campaignForm">
+        <h3><span class="step">1</span>Brand sets the rules</h3>
+        <label>Campaign title<input id="fTitle" value="Sneaker drop clips" maxlength="80"></label>
+        <div class="two">
+          <label>Budget, USDG<input id="fBudget" type="number" value="500" min="1" step="1"></label>
+          <label>CPM, USDG per 1k views<input id="fCpm" type="number" value="1.5" min="0.1" step="0.1"></label>
+        </div>
+        <div class="two">
+          <label>Per clip cap, USDG<input id="fCap" type="number" value="120" min="1" step="1"></label>
+          <label>View floor<input id="fFloor" type="number" value="10000" min="0" step="1000"></label>
+        </div>
+        <button class="btn btn-primary full" type="submit">Create and lock funds</button>
+        <button class="btn btn-ghost full" id="seedBtn" type="button">Or run the full happy path for me</button>
+        <p class="hint">Locking here is simulated. In the contract plan below, this step is an ERC20 transfer into the escrow contract on Arbitrum.</p>
+      </form>
+
+      <div class="panel reveal">
+        <h3><span class="step">2</span>Clip, proof, decision</h3>
+        <div class="roles" role="tablist" aria-label="Acting role">
+          <button type="button" class="role active" data-role="brand">Brand</button>
+          <button type="button" class="role" data-role="clipper">Clipper</button>
+          <button type="button" class="role" data-role="reviewer">Reviewer</button>
+        </div>
+        <label>Clip link<input id="clipUrl" value="https://youtube.com/shorts/sneakerdrop01" spellcheck="false"></label>
+        <div class="two">
+          <label>Verified views<input id="proofViews" type="number" value="80000" min="0" step="1000"></label>
+          <label>Hours live<input id="proofHours" type="number" value="48" min="1" step="1"></label>
+        </div>
+        <div class="calc" id="calcBox">Payout preview: create a campaign first.</div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="actClip" type="button">Submit clip</button>
+          <button class="btn btn-ghost" id="actProof" type="button">Attach view proof</button>
+          <button class="btn btn-ghost" id="actApprove" type="button">Approve proof</button>
+          <button class="btn btn-primary" id="actRelease" type="button">Release payout</button>
+          <button class="btn btn-danger" id="actDispute" type="button">Open dispute</button>
+          <button class="btn btn-ghost" id="actReject" type="button">Reject clip</button>
+          <button class="btn btn-ghost" id="actRefund" type="button">Refund remainder</button>
+        </div>
+        <p class="hint" id="roleHint">Acting as Brand. Fund first, then switch roles to feel both sides of the trust problem.</p>
+      </div>
+
+      <div class="panel ledger-panel reveal">
+        <h3><span class="step">3</span>Escrow ledger</h3>
+        <div class="state-track" id="stateTrack" aria-label="Escrow state track"></div>
+        <div class="balances" id="balances"></div>
+        <div class="flags" id="flags"></div>
+        <ol class="ledger" id="ledger"></ol>
+        <button class="btn btn-ghost btn-sm" id="verifyBtn" type="button">Verify ledger chain</button>
+        <span class="verify-out" id="verifyOut"></span>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="section-head reveal">
+      <p class="eyebrow">Why this exists</p>
+      <h2>Clippers do the work first and hope the pool is real</h2>
+      <p>Per view clipping is a real market, commonly around 1 to 2 USD per 1,000 verified views. The weak point is trust: one operator holds the budget, reads the view counts, applies hidden acceptance rules and reports a total nobody can audit. Pools also run dry, so late verified clips can earn nothing.</p>
+    </div>
+    <div class="cards">
+      <article class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <h3>Locked before anyone posts</h3>
+        <p>The budget locks at campaign creation. A clipper can see the pool, the CPM, the cap and the view floor before cutting a single frame.</p>
+      </article>
+      <article class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <h3>Proof before payout</h3>
+        <p>View proof is attached, flagged for velocity spikes, then approved or rejected by a reviewer. Release is impossible from any other state.</p>
+      </article>
+      <article class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+        <h3>Maths anyone can recompute</h3>
+        <p>Payout equals verified views over 1,000 times CPM, capped per clip and by what remains locked. Every step lands in a hash chained ledger.</p>
+      </article>
+      <article class="card reveal">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/></svg></span>
+        <h3>Failure paths are first class</h3>
+        <p>Disputes freeze release. Rejection frees the slot for another clip. Refund returns whatever is left. No silent pool vanishing.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="proof">
+    <div class="section-head reveal">
+      <p class="eyebrow">Proof of functionality</p>
+      <h2>What is real here, and what is not</h2>
+    </div>
+    <div class="proof-grid">
+      <div class="panel reveal">
+        <h3>Real in this prototype</h3>
+        <ul class="check-list">
+          <li>Guarded state machine with 10 states. Illegal moves throw with the legal next states listed.</li>
+          <li>Payout maths with view floor, per clip cap and remaining pool cap, all unit tested.</li>
+          <li>Self dealing block, duplicate clip block, velocity spike flag for reviewers.</li>
+          <li>Append only hash chained ledger. Edit any entry and verification fails.</li>
+          <li>Money invariant: released plus refunded plus still held always equals locked.</li>
+          <li>11 automated tests, run with <code>node --test tests/core.test.js</code>.</li>
+        </ul>
+      </div>
+      <div class="panel reveal">
+        <h3>Honestly not built yet</h3>
+        <ul class="cross-list">
+          <li>No smart contract is deployed. This build makes no on chain claim.</li>
+          <li>No wallet signing. Demo wallets are plain addresses, validated for format only.</li>
+          <li>View counts are entered, not pulled from a platform API. A production oracle must sign readings at observation time.</li>
+          <li>Reviewer approval is a role button here. Production needs a bonded reviewer or dispute game.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contract">
+    <div class="section-head reveal">
+      <p class="eyebrow">Arbitrum Open House plan</p>
+      <h2>From simulator to Arbitrum Sepolia</h2>
+      <p>The Open House online buildathon runs 8 to 28 February 2027 with 100,000 USDG in prizes and grants. Qualifying projects deploy on an Arbitrum chain, and USDG integration earns extra consideration. This prototype is the pre window design and state machine proof. The Solidity draft in <code>contracts/ClipEscrow.sol</code> mirrors these exact states and guards.</p>
+    </div>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th>Simulator step</th><th>On chain version</th><th>Guard that carries over</th></tr></thead>
+        <tbody>
+          <tr><td>Create and lock funds</td><td><code>fund()</code> pulls USDG by ERC20 transferFrom</td><td>Cap cannot exceed budget</td></tr>
+          <tr><td>Submit clip</td><td><code>submitClip(urlHash)</code> from clipper wallet</td><td>Brand cannot be the clipper, no duplicate clip hash</td></tr>
+          <tr><td>Attach view proof</td><td><code>submitProof(views, proofHash)</code> signed by view oracle</td><td>Velocity flag, view floor pays zero</td></tr>
+          <tr><td>Approve and release</td><td><code>approve()</code> then <code>release()</code> transfers USDG</td><td>Release only from APPROVED, once per clip</td></tr>
+          <tr><td>Dispute and refund</td><td><code>dispute()</code> freezes, <code>refundRemaining()</code> returns the rest</td><td>Locked total always accounted for</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fineprint reveal">Research sources are listed in RESEARCH.md. Judging weighs smart contract quality, product market fit, innovation and real problem solving, so the February build order is contract first, oracle proof second, polish last.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>ClipEscrow</strong> prototype. Simulated escrow, no real funds, no chain deployment claimed.</p>
+  <p>Built for Arbitrum Open House Sao Paulo online buildathon, February 2027.</p>
+</footer>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="nav-variety.js" data-mech="inter" data-cta="Lock escrow" defer></script>
+<script>window.CRYPTO_DASH={"accent": "#2563eb", "dark": true, "placeholder": "Search escrows, payouts, guards", "title": "Escrow console", "sub": "Guarded clip payouts with clear release states.", "chips": ["All", "Funded", "Review", "Paid"], "filters": ["Category", "State", "Chain", "Time"], "rail": ["Home", "Escrow", "Payouts", "Docs", "Menu"], "chartTitle": "Payout flow, sample", "big": "11 tests", "delta": "passing", "breakTitle": "Escrow breakdown", "rows": [["Funded", "Held until delivery", "Sample", "Funded", "#2563eb"], ["In review", "Guard checks run", "Sample", "Review", "#f97316"], ["Released", "Payout maths shown", "Sample", "Paid", "#22c55e"]], "health": 69, "healthLabel": "Guard readiness", "assets": [["Clip job", "Escrow", "sample", "Funded", "0,28 15,22 30,25 45,16 60,19 75,10 100,6"], ["Payout", "Split shown", "sample", "Paid", "0,28 15,22 30,25 45,16 60,19 75,10 100,6"]], "note": "Sample console preview. Solidity draft is not deployed.", "series": [2, 4, 3, 5, 4, 6, 7, 6, 8, 7, 9, 10, 9, 11, 10, 12, 13, 12, 11, 10, 11, 12, 11, 12, 13, 12, 13, 14, 13, 14, 15, 16]};</script><script src="crypto-dash.js"></script><script src="chainlink.js"></script><script src="audit-fix.js" defer></script></body>
+</html>
