@@ -11,3 +11,7 @@
 - Solidity draft contract mirroring the simulator, clearly marked not deployed.
 - 11 automated tests passing. Laptop and mobile screenshots captured.
 - Proof section states plainly what is simulated and what is not built.
+
+## 24 Dec 2026, 3D pass
+Interactive escrow cube with guard faces, pool tower slider through payout
+guard maths, burger far right with X toggle, overflow and sticky fixes.

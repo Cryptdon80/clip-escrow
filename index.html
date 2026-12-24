@@ -5,11 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClipEscrow. Brand funds locked until the views are proven.</title>
 <meta name="description" content="A simulated escrow state machine for clipping campaigns. Brand funds lock first, release only on approved view proof. Prototype for Arbitrum Open House, no real chain claim.">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="nav-variety.css">
-<link rel="stylesheet" href="web3.css">
-<link rel="stylesheet" href="mechanism.css">
-<link rel="stylesheet" href="crypto-dash.css"><link rel="stylesheet" href="chainlink.css"><link rel="stylesheet" href="audit-fix.css"></head>
+<link rel="stylesheet" href="styles.css?v=super1224"><link rel="stylesheet" href="chainlink.css?v=super1224"><link rel="stylesheet" href="audit-fix.css?v=super1224"><link rel="stylesheet" href="super.css?v=super1224"><link rel="stylesheet" href="clip3d.css?v=clip3d1"><link rel="icon" href="logo.svg"></head>
 <body>
 <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
@@ -30,7 +26,7 @@
   </div>
 </header>
 
-<div class="menu" id="menu" hidden>
+<div class="menu" id="menu" aria-hidden="true" inert hidden>
   <button class="menu-close" id="menuClose" type="button" aria-label="Close menu">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
   </button>
@@ -39,6 +35,8 @@
     <a href="#how">How it works <span aria-hidden="true">&#8594;</span></a>
     <a href="#proof">Proof <span aria-hidden="true">&#8594;</span></a>
     <a href="#contract">Contract plan <span aria-hidden="true">&#8594;</span></a>
+    <a href="#escrow-3d">3D escrow <span aria-hidden="true">&#8594;</span></a>
+    <a href="#super-tools">New tools <span aria-hidden="true">&#8594;</span></a>
   </nav>
   <p class="menu-note">Prototype state machine. Funds shown are simulated USDG, nothing moves on chain in this build.</p>
 </div>
@@ -48,7 +46,7 @@
     <div class="hero-copy">
       <p class="eyebrow"><span class="dot"></span>For clipping campaigns that pay per verified view</p>
       <h1>Funds lock first.<br>Views prove it.<br><em>Then</em> money moves.</h1>
-      <p class="lede">Brands fund a campaign pool up front. Clippers post knowing the money already exists. The pool releases only when a reviewer approves real view proof, at a published CPM rate anyone can recompute.</p>
+      <p class="lede">Brands fund a campaign pool up front. Clippers post knowing the money already exists. The pool releases only when a reviewer approves real view proof, at a published CPM rate anyone can recompute.</p><div class="sx-tiles" aria-label="What this build does"><div class="sx-tile"><span class="sx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><small>Funds locked</small></div><div class="sx-tile"><span class="sx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg></span><small>Clip posted</small></div><div class="sx-tile"><span class="sx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><small>Proof checked</small></div><div class="sx-tile"><span class="sx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.5A6 6 0 1 1 9 15"/><path d="M9 6v6M7 8h4M7 10.5h4"/></svg></span><small>Then paid</small></div></div>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#vault">Run the vault demo</a>
         <a class="btn btn-ghost" href="#proof">See the proof</a>
@@ -160,7 +158,72 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </section>
 
-  <section class="section" id="how">
+  
+<section class="c3-section" id="escrow-3d" aria-labelledby="c3-title">
+<p class="c3-kicker">3D escrow, drag it</p><h2 id="c3-title">Turn the vault. Every face is a guard.</h2>
+<p class="c3-lede">Lock, clip, proof, paid. Drag the cube or tap a stage to see what the state machine allows there, and what it refuses. Simulated escrow only, no chain and no funds move.</p>
+<div class="c3-grid">
+<article class="c3-card"><h3>Escrow cube</h3><p>Four stages, four guards. The cube turns itself until you grab it.</p>
+<div class="c3-stage" id="c3Stage" aria-label="Interactive 3D escrow cube. Drag to rotate.">
+<div class="c3-ring" aria-hidden="true"></div><div class="c3-ring r2" aria-hidden="true"></div><div class="c3-floor" aria-hidden="true"></div>
+<div class="c3-cube" id="c3Cube">
+<div class="c3-face f-lock"><span class="c3-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>Lock</b><small>Pool funded first</small></div>
+<div class="c3-face f-clip"><span class="c3-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg></span><b>Clip</b><small>Link submitted</small></div>
+<div class="c3-face f-proof"><span class="c3-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Proof</b><small>Views checked</small></div>
+<div class="c3-face f-paid"><span class="c3-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.5A6 6 0 1 1 9 15"/><path d="M9 6v6M7 8h4M7 10.5h4"/></svg></span><b>Paid</b><small>Guarded release</small></div>
+<div class="c3-face f-top"><b>ClipEscrow</b><small>500 USDG demo pool</small></div>
+<div class="c3-face f-base"><b>No proof</b><small>No payout</small></div>
+</div></div>
+<div class="c3-steps" role="group" aria-label="Escrow stages">
+<button type="button" class="active" aria-pressed="true">Lock</button>
+<button type="button" aria-pressed="false">Clip</button>
+<button type="button" aria-pressed="false">Proof</button>
+<button type="button" aria-pressed="false">Paid</button>
+</div>
+<div class="c3-guard" id="c3Guard" aria-live="polite"></div>
+<p class="c3-hint">Drag sideways to turn the cube. It snaps to the nearest guard face.</p>
+</article>
+<article class="c3-card"><h3>Pool tower</h3><p>Slide verified views. Column heights use the same payout guard maths as the vault: 500 USDG pool, 1.50 CPM, 120 cap, 10,000 floor.</p>
+<div class="c3-towers" aria-hidden="true">
+<div class="c3-tower"><div class="c3-col locked" id="c3ColLocked" style="height:190px"></div><strong id="c3AmtLocked">500.00</strong><small>Locked</small></div>
+<div class="c3-tower"><div class="c3-col released" id="c3ColReleased" style="height:56px"></div><strong id="c3AmtReleased">90.00</strong><small>Released</small></div>
+<div class="c3-tower"><div class="c3-col held" id="c3ColHeld" style="height:160px"></div><strong id="c3AmtHeld">410.00</strong><small>Still held</small></div>
+</div>
+<label class="c3-slider"><span id="c3ViewsLabel">60,000 verified views</span>
+<input id="c3Views" type="range" min="0" max="160000" step="5000" value="60000" aria-label="Verified views"></label>
+<div class="c3-out" id="c3Out" aria-live="polite"></div>
+<p class="c3-hint">Released plus still held always equals locked. That invariant is tested in the core suite.</p>
+</article>
+</div></section>
+<section class="sx-section" id="super-tools" aria-labelledby="sx-clip-title">
+<p class="sx-kicker">New tools, 24 Dec</p><h2 id="sx-clip-title">Recompute the payout yourself.</h2>
+<p class="sx-lede">Explore any campaign terms through the same guard maths as the vault, then check whether a pool can cover every clip hitting its cap. Simulated only. The Solidity draft in contracts/ClipEscrow.sol is not deployed, and no funds move here.</p>
+<div class="sx-grid">
+<article class="sx-card"><h3><span class="sx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6"/><path d="M14.5 5.5A6 6 0 1 1 9 15"/><path d="M9 6v6M7 8h4M7 10.5h4"/></svg></span> Payout explorer</h3>
+<p>Floor, CPM, cap and remaining pool, applied in the published order.</p>
+<div class="sx-fields">
+<label>Pool locked, USDG<input id="sx-pay-budget" type="number" min="1" value="500"></label>
+<label>CPM, USDG per 1,000 views<input id="sx-pay-cpm" type="number" min="0.01" step="0.01" value="1.50"></label>
+<label>Per clip cap, USDG<input id="sx-pay-cap" type="number" min="1" value="120"></label>
+<label>View floor<input id="sx-pay-floor" type="number" min="0" value="10000"></label>
+<label>Verified views<input id="sx-pay-views" type="number" min="0" value="60000"></label>
+<label>Hours live<input id="sx-pay-hours" type="number" min="1" value="48"></label>
+</div>
+<button class="sx-btn" id="sx-payout-run" type="button">Compute payout</button>
+<div class="sx-out" id="sx-payout-out" aria-live="polite"></div></article>
+<article class="sx-card"><h3><span class="sx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8 7l7.5 4M8 17l7.5-4"/></svg></span> Pool split planner</h3>
+<p>Can this pool pay every planned clip at its cap, or do late clips get squeezed?</p>
+<div class="sx-fields">
+<label>Pool, USDG<input id="sx-split-pool" type="number" min="1" value="500"></label>
+<label>Clips planned<input id="sx-split-clips" type="number" min="1" max="200" value="6"></label>
+<label>CPM, USDG per 1,000 views<input id="sx-split-cpm" type="number" min="0.01" step="0.01" value="1.50"></label>
+<label>Per clip cap, USDG<input id="sx-split-cap" type="number" min="1" value="120"></label>
+<label>View floor per clip<input id="sx-split-floor" type="number" min="0" value="10000"></label>
+</div>
+<button class="sx-btn" id="sx-split-run" type="button">Check the pool</button>
+<div class="sx-out" id="sx-split-out" aria-live="polite"></div></article>
+</div></section>
+<section class="section" id="how">
     <div class="section-head reveal">
       <p class="eyebrow">Why this exists</p>
       <h2>Clippers do the work first and hope the pool is real</h2>
@@ -246,8 +309,7 @@
   <p>Built for Arbitrum Open House Sao Paulo online buildathon, February 2027.</p>
 </footer>
 
-<script src="core.js"></script>
-<script src="app.js"></script>
-<script src="nav-variety.js" data-mech="inter" data-cta="Lock escrow" defer></script>
-<script>window.CRYPTO_DASH={"accent": "#2563eb", "dark": true, "placeholder": "Search escrows, payouts, guards", "title": "Escrow console", "sub": "Guarded clip payouts with clear release states.", "chips": ["All", "Funded", "Review", "Paid"], "filters": ["Category", "State", "Chain", "Time"], "rail": ["Home", "Escrow", "Payouts", "Docs", "Menu"], "chartTitle": "Payout flow, sample", "big": "11 tests", "delta": "passing", "breakTitle": "Escrow breakdown", "rows": [["Funded", "Held until delivery", "Sample", "Funded", "#2563eb"], ["In review", "Guard checks run", "Sample", "Review", "#f97316"], ["Released", "Payout maths shown", "Sample", "Paid", "#22c55e"]], "health": 69, "healthLabel": "Guard readiness", "assets": [["Clip job", "Escrow", "sample", "Funded", "0,28 15,22 30,25 45,16 60,19 75,10 100,6"], ["Payout", "Split shown", "sample", "Paid", "0,28 15,22 30,25 45,16 60,19 75,10 100,6"]], "note": "Sample console preview. Solidity draft is not deployed.", "series": [2, 4, 3, 5, 4, 6, 7, 6, 8, 7, 9, 10, 9, 11, 10, 12, 13, 12, 11, 10, 11, 12, 11, 12, 13, 12, 13, 14, 13, 14, 15, 16]};</script><script src="crypto-dash.js"></script><script src="chainlink.js"></script><script src="audit-fix.js" defer></script></body>
+<script src="core.js?v=super1224"></script>
+<script src="app.js?v=super1224"></script>
+<script>window.CRYPTO_DASH={"accent": "#2563eb", "dark": true, "placeholder": "Search escrows, payouts, guards", "title": "Escrow console", "sub": "Guarded clip payouts with clear release states.", "chips": ["All", "Funded", "Review", "Paid"], "filters": ["Category", "State", "Chain", "Time"], "rail": ["Home", "Escrow", "Payouts", "Docs", "Menu"], "chartTitle": "Payout flow, sample", "big": "11 tests", "delta": "passing", "breakTitle": "Escrow breakdown", "rows": [["Funded", "Held until delivery", "Sample", "Funded", "#2563eb"], ["In review", "Guard checks run", "Sample", "Review", "#f97316"], ["Released", "Payout maths shown", "Sample", "Paid", "#22c55e"]], "health": 69, "healthLabel": "Guard readiness", "assets": [["Clip job", "Escrow", "sample", "Funded", "0,28 15,22 30,25 45,16 60,19 75,10 100,6"], ["Payout", "Split shown", "sample", "Paid", "0,28 15,22 30,25 45,16 60,19 75,10 100,6"]], "note": "Sample console preview. Solidity draft is not deployed.", "series": [2, 4, 3, 5, 4, 6, 7, 6, 8, 7, 9, 10, 9, 11, 10, 12, 13, 12, 11, 10, 11, 12, 11, 12, 13, 12, 13, 14, 13, 14, 15, 16]};</script><script src="chainlink.js?v=super1224"></script><script src="audit-fix.js?v=super1224" defer></script><script src="super.js?v=super1224"></script><script src="clip3d.js?v=clip3d1"></script></body>
 </html>

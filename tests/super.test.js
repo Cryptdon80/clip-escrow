@@ -1,0 +1,13 @@
+const assert = require("assert");
+const S = require("../super.js");
+const C = require("../core.js");
+const r = S.payoutExplorer(C,{budget:500,cpm:1.5,cap:120,floor:10000,views:60000,hours:48});
+assert.strictEqual(r.payout,90); assert.strictEqual(r.viewsToCap,80000);
+assert.strictEqual(r.remainingAfter,410); assert.strictEqual(r.velocityFlag,false);
+const under = S.payoutExplorer(C,{budget:500,cpm:1.5,cap:120,floor:10000,views:5000,hours:48});
+assert.strictEqual(under.payout,0);
+const spike = S.payoutExplorer(C,{budget:500,cpm:1.5,cap:120,floor:10000,views:20000000,hours:10});
+assert.strictEqual(spike.velocityFlag,true); assert.strictEqual(spike.payout,120);
+const s = S.splitPlan(500,6,1.5,120,10000);
+assert.strictEqual(s.maxIfAllCap,720); assert.strictEqual(s.shortfall,220); assert.strictEqual(s.fullyCovered,false);
+console.log("clipescrow super tests passed");

@@ -1,0 +1,4 @@
+/* Unique logo marks 2026-12-23. Tile is inside the SVG so header and favicon match. */
+header .brand .logo,header .brand .mark,header .logo .mark{width:42px;height:42px;flex:none;display:grid;place-items:center;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;border-radius:12px}
+header .brand .logo svg,header .brand .mark svg,header .logo .mark svg,header .brand-mark{width:42px;height:42px;display:block;filter:drop-shadow(0 8px 16px rgba(0,0,0,.28))}
+header .brand .logo.small,header .brand .logo.small svg{width:34px;height:34px}

@@ -22,3 +22,11 @@ header.nav{height:60px!important;min-height:60px!important;padding-top:6px!impor
 
 /* burger far right */
 header .menu-btn,header .burger,header .cl-burger,header .hamburger{margin-left:auto!important}
+
+/* Half page menu 2026-12-23: panel at least half the page, burger far right */
+@media(max-width:900px){
+header .menu-btn,header .burger,header .cl-burger,header .hamburger,header #menuBtn,header #burger{margin-left:auto!important;flex:0 0 auto!important}
+#menu.open{width:min(92vw,380px)!important;min-width:50vw!important;min-height:50dvh!important;max-height:calc(100dvh - 72px)!important;overflow-y:auto!important;box-sizing:border-box!important;left:auto!important;right:12px!important;margin-left:auto!important;margin-right:12px!important}
+.cl-panel.open{width:100vw!important;min-width:50vw!important;min-height:100dvh!important;box-sizing:border-box!important}
+#menu.open a{font-size:19px!important;line-height:1.35!important}
+}

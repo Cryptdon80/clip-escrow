@@ -6,17 +6,7 @@ var main=document.querySelector('main')||document.body;main.insertBefore(hero,ma
 var words=hero.querySelectorAll('.cl-word'),track=hero.querySelector('.cl-track'),i=2;
 function tick(){words.forEach(function(w,k){w.classList.toggle('active',k===i)});track.style.transform='translateY('+(-(i-2)*50)+'px)';i++;if(i>=C.words.length+2){setTimeout(function(){track.style.transition='none';i=2;tick();requestAnimationFrame(function(){track.style.transition=''})},700)}}
 tick();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(tick,1800);
-var panel=document.createElement('nav');panel.className='cl-panel';panel.id='cl-panel';panel.setAttribute('aria-label','Menu');
-panel.innerHTML='<button class="cl-close" aria-label="Close menu">&times;</button>'+C.groups.map(function(g){return '<div class="cl-acc"><button aria-expanded="false">'+g[0]+'<span class="chev">&#9662;</span></button><div class="cl-acc-body">'+g[1].map(function(l){return '<a href="'+l[1]+'">'+l[0]+'</a>'}).join('')+'</div></div>'}).join('')+'<div class="cl-panel-ctas"><a href="'+C.cta1[1]+'">'+C.cta1[0]+'</a><a href="'+C.cta2[1]+'">'+C.cta2[0]+'</a></div>';
-document.body.appendChild(panel);
-var burger=document.createElement('button');burger.className='cl-burger';burger.setAttribute('aria-label','Open menu');burger.setAttribute('aria-expanded','false');burger.setAttribute('aria-controls','cl-panel');burger.innerHTML='<span></span><span></span><span></span>';
-var header=document.querySelector('header');if(header)header.appendChild(burger);else{document.body.appendChild(burger);burger.style.cssText='position:fixed;top:14px;right:14px;z-index:1000;color:#fff'}
-function setOpen(o){panel.classList.toggle('open',o);burger.setAttribute('aria-expanded',o);burger.setAttribute('aria-label',o?'Close menu':'Open menu');document.body.style.overflow=o?'hidden':''}
-burger.addEventListener('click',function(){setOpen(!panel.classList.contains('open'))});
-panel.querySelector('.cl-close').addEventListener('click',function(){setOpen(false)});
-panel.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setOpen(false)})});
-panel.querySelectorAll('.cl-acc>button').forEach(function(b){b.addEventListener('click',function(){var acc=b.parentElement,was=acc.classList.contains('open');panel.querySelectorAll('.cl-acc').forEach(function(x){x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false')});acc.classList.toggle('open',!was);b.setAttribute('aria-expanded',String(!was))})});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false)});
+/* Single burger rule: the site menu is the only menu. No second burger or panel is injected here. */
 var sec=document.createElement('section');sec.className='cl-scroll';
 sec.innerHTML='<h2>How it works, step by step.</h2><div class="cl-tabs" role="tablist">'+C.tabs.map(function(t,k){return '<button role="tab" class="'+(k?'':'active')+'" data-k="'+k+'">'+t[0]+'</button>'}).join('')+'</div><p class="cl-tab-lede"></p><div class="cl-cards"></div>';
 var footer=document.querySelector('footer');if(footer&&footer.parentNode)footer.parentNode.insertBefore(sec,footer);else main.appendChild(sec);

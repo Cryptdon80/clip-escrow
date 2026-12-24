@@ -1,0 +1,15 @@
+const assert = require("assert");
+const C3 = require("../clip3d.js");
+assert.strictEqual(C3.STAGES.length, 4);
+assert.strictEqual(C3.stageAt(0).id, "lock");
+assert.strictEqual(C3.stageAt(5).id, "clip");
+assert.strictEqual(C3.stageAt(-1).id, "paid");
+const t = C3.towerHeights(500, 90);
+assert.strictEqual(t.heldAmount, 410);
+assert.ok(t.locked > t.held && t.held > t.released);
+const zero = C3.towerHeights(500, 0);
+assert.strictEqual(zero.heldAmount, 500);
+assert.strictEqual(zero.locked, zero.held);
+const capped = C3.towerHeights(500, 9999);
+assert.strictEqual(capped.heldAmount, 0);
+console.log("clipescrow 3d tests passed");

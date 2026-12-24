@@ -30,7 +30,7 @@
     burger.setAttribute("aria-expanded", String(open));
     document.body.style.overflow = open ? "hidden" : "";
   }
-  burger.addEventListener("click", function () { setMenu(true); });
+  burger.addEventListener("click", function () { setMenu(menu.hidden); });
   $("menuClose").addEventListener("click", function () { setMenu(false); });
   menu.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
