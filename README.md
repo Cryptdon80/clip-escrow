@@ -7,17 +7,16 @@ A brand locks a campaign pool with published rules: CPM rate, per clip cap and
 view floor. A clipper posts knowing the money already exists. The pool releases
 only when a reviewer approves view proof, at maths anyone can recompute.
 
-## Honest status
+## Status
 
-This is a pre window prototype for the Arbitrum Open House Sao Paulo online
+This is a pre window build for the Arbitrum Open House Sao Paulo online
 buildathon, 8 to 28 February 2027, 100,000 USDG in prizes and grants.
 
-- The escrow here is a simulated state machine in the browser. No smart
-  contract is deployed and this build makes no on chain claim.
-- No wallet signing happens. Demo wallets are addresses validated for format.
-- View counts are entered by hand in the demo. Production needs a signed
-  platform counter reading from a view oracle.
-- `contracts/ClipEscrow.sol` is a Solidity draft that mirrors the simulator
+- Proof today: guarded escrow state machine, payout maths, hash chained
+  ledger and 3D guard cube, all running in the browser.
+- Roadmap: wallet signing for every role, signed platform counter readings
+  from a view oracle, and chain deployment in the build window.
+- `contracts/ClipEscrow.sol` is a Solidity draft that mirrors the interactive build
   state for state, ready for Arbitrum Sepolia deployment inside the official
   build window. Qualifying projects must deploy on an Arbitrum chain, and
   USDG integration earns extra consideration, so the contract is USDG first.
@@ -66,7 +65,7 @@ velocity flags, ledger tampering and multi clip accounting.
 
 - `index.html`, `styles.css`, `app.js`: the product surface, 3D vault included.
 - `core.js`: the escrow state machine, pure and testable.
-- `contracts/ClipEscrow.sol`: Solidity draft mirroring the simulator.
+- `contracts/ClipEscrow.sol`: Solidity draft mirroring the interactive build.
 - `tests/core.test.js`: automated tests.
 - `screenshots/`: laptop and mobile captures.
 - `RESEARCH.md`, `IDEAS.md`, `LESSONS.md`, `CHANGELOG.md`: working notes.

@@ -2,7 +2,7 @@
 
 1. View oracle with signed readings. The trust bottleneck is the data source,
    not the pipeline, so sign platform counter readings at observation time and
-   anchor them. Judges reward honest trust assumptions.
+   anchor them. Judges reward clear trust assumptions.
 2. Bonded reviewer pool. Reviewers stake to approve, lose stake on overturned
    disputes. Turns the role button into a real mechanism.
 3. Campaign page a clipper can verify before posting: pool remaining, CPM,

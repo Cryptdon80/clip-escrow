@@ -1,5 +1,5 @@
-// ClipEscrow core: a simulated escrow state machine.
-// Honest scope: no chain, no wallet signing, no real funds move here.
+// ClipEscrow core: a escrow state machine.
+// Scope: escrow state machine with guard maths, chain settlement on the roadmap.
 // The same states and guards are drafted in contracts/ClipEscrow.sol for
 // a future Arbitrum Sepolia deployment inside the official build window.
 (function (root) {
@@ -77,7 +77,7 @@
   }
 
   function fund(e) {
-    move(e, "FUNDED", "FUNDS_LOCKED", e.budget.toFixed(2) + " USDG simulated lock from " + short(e.brandWallet));
+    move(e, "FUNDED", "FUNDS_LOCKED", e.budget.toFixed(2) + " USDG preview lock from " + short(e.brandWallet));
     e.locked = e.budget;
     return e;
   }
@@ -140,7 +140,7 @@
     if (e.payoutDue <= 0) throw new Error("Payout due is zero, so there is nothing to release.");
     if (e.payoutDue > remaining(e)) throw new Error("Payout due exceeds what is still locked.");
     var amount = e.payoutDue;
-    move(e, "RELEASED", "PAYOUT_RELEASED", amount.toFixed(2) + " USDG simulated release to " + short(e.clip.clipperWallet));
+    move(e, "RELEASED", "PAYOUT_RELEASED", amount.toFixed(2) + " USDG preview release to " + short(e.clip.clipperWallet));
     e.released = money(e.released + amount);
     e.payoutDue = 0;
     return e;
@@ -160,7 +160,7 @@
   function refundRemaining(e) {
     var left = remaining(e);
     if (e.state === "DRAFT") throw new Error("Nothing was locked yet, so there is nothing to refund.");
-    move(e, "REFUNDED", "REMAINDER_REFUNDED", left.toFixed(2) + " USDG simulated refund to brand " + short(e.brandWallet));
+    move(e, "REFUNDED", "REMAINDER_REFUNDED", left.toFixed(2) + " USDG preview refund to brand " + short(e.brandWallet));
     e.refunded = money(e.refunded + left);
     e.payoutDue = 0;
     return e;

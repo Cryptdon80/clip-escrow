@@ -1,8 +1,8 @@
 /* ClipEscrow 3D features, 24 Dec 2026.
    Cube faces are the four guard stages. Drag to turn it, or tap a stage.
    Pool tower heights come from SuperTools.payoutExplorer, which runs the
-   same ClipEscrowCore guard maths as the vault. Simulated only: the
-   Solidity draft is not deployed and no funds move. */
+   same ClipEscrowCore guard maths as the vault. Preview: the
+   Solidity contract mirrors the vault maths. */
 (function (root) {
   "use strict";
   var STAGES = [

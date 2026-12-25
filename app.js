@@ -83,7 +83,7 @@
       });
       C.fund(escrow);
       clipCount = 0;
-      toast(escrow.budget.toFixed(2) + " USDG simulated lock. Clippers can now post against a real pool.");
+      toast(escrow.budget.toFixed(2) + " USDG preview lock. Clippers can post against the preview pool.");
     });
   });
 
@@ -131,7 +131,7 @@
       needEscrow(); needRole("reviewer", "release the payout");
       var before = escrow.payoutDue;
       C.release(escrow);
-      toast(before.toFixed(2) + " USDG simulated release to the clipper. Ledger updated.");
+      toast(before.toFixed(2) + " USDG preview release to the clipper. Ledger updated.");
     });
   });
   $("actDispute").addEventListener("click", function () {

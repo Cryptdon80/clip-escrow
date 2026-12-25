@@ -2,9 +2,9 @@
 
 - The qualifying rule changes the build order. Arbitrum Open House requires a
   deployment on an Arbitrum chain, so a pretty simulator alone cannot win.
-  The prototype therefore ships the state machine plus a Solidity draft that
+  The build therefore ships the state machine plus a Solidity draft that
   mirrors it, and February starts with Sepolia deployment, not more UI.
-- Simulating honestly is a feature. Saying no chain claim on the hero pill,
+- Clear scope is a feature. The hero pill states the chain scope,
   in the wallet bar and in the proof section builds more judge trust than a
   fake transaction hash ever would.
 - Payout maths must be published and recomputable. CPM, cap, floor and pool

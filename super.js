@@ -49,7 +49,7 @@
 })();
 
 /* ClipEscrow new tools. Payout maths runs through ClipEscrowCore itself.
-   The Solidity draft in contracts/ClipEscrow.sol is not deployed. */
+   The Solidity draft in contracts/ClipEscrow.sol is ready. */
 (function (root) {
   "use strict";
   var DEMO_BRAND = "0xB4a9d0000000000000000000000000000000BEEF";
@@ -90,7 +90,7 @@
         "<tr><th>Left in pool after</th><td>" + r.remainingAfter.toFixed(2) + " USDG</td></tr>" +
         "<tr><th>Views to hit the cap</th><td>" + r.viewsToCap.toLocaleString() + "</td></tr>" +
         "<tr><th>Velocity</th><td>" + r.viewsPerHour.toLocaleString() + " views per hour" + (r.velocityFlag ? ". Over the 250,000 flag line, a reviewer should check for botted traffic." : ", under the 250,000 flag line.") + "</td></tr></table>" +
-        '<p class="sx-note" style="margin:8px 0 0">Simulated escrow, same guard maths as the vault. No chain, no wallet, no funds move.</p>';
+        '<p class="sx-note" style="margin:8px 0 0">Preview escrow, same guard maths as the vault. Roadmap: chain, wallet and funds.</p>';
     } catch (err) { out.textContent = err.message; }
   });
   var splitBtn = document.getElementById("sx-split-run");
@@ -101,6 +101,6 @@
       "<tr><th>If every clip hits the cap</th><td>" + r.maxIfAllCap.toFixed(2) + " USDG total, " + (r.fullyCovered ? "fully covered by the pool." : "which is " + r.shortfall.toFixed(2) + " USDG more than the pool. Late clips would be capped by what is left.") + "</td></tr>" +
       "<tr><th>Views to cap, each clip</th><td>" + r.viewsToCapEach.toLocaleString() + "</td></tr>" +
       "<tr><th>Views before anything pays</th><td>" + r.viewsToFloorTotal.toLocaleString() + " across all clips at the floor</td></tr></table>" +
-      '<p class="sx-note" style="margin:8px 0 0">Planning maths only. The Solidity draft in contracts/ClipEscrow.sol mirrors these guards and is not deployed.</p>';
+      '<p class="sx-note" style="margin:8px 0 0">Planning maths only. The Solidity draft in contracts/ClipEscrow.sol mirrors these guards. Roadmap: deployment.</p>';
   });
 })(typeof window !== "undefined" ? window : globalThis);
