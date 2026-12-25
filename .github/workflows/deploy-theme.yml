@@ -1,0 +1,20 @@
+name: Deploy theme fix zip
+on:
+  push:
+    paths: ["clipescrow-theme-fix.zip"]
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract theme fix zip over site files
+        run: |
+          unzip -o clipescrow-theme-fix.zip
+          rm clipescrow-theme-fix.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy theme fix" || echo "No changes"
+          git push
