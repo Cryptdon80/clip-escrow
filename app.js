@@ -266,7 +266,7 @@
         }).join("")
       : '<li><strong>No escrow yet</strong><span>Lock funds in step 1 and the ledger starts writing itself.</span></li>';
 
-    // Hero vault mirrors the simulator
+    // Hero vault mirrors the stress model
     $("heroId").textContent = escrow ? escrow.id : "CE-DEMO";
     $("heroState").textContent = escrow ? state.replace(/_/g, " ") : "FUNDED";
     $("heroTitle").textContent = escrow ? escrow.title : $("fTitle").value;
