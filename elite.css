@@ -1,0 +1,15 @@
+/* Elite 2026-12-26: Dispute Court. Deep navy dark and light identity preserved. */
+.court-section{scroll-margin-top:96px}
+.court-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px}
+.court-card{background:var(--panel);border:1px solid var(--border);border-radius:26px;padding:26px;box-shadow:var(--shadow);min-width:0}
+.court-card h3{margin-top:0;font-size:1.35rem;color:var(--text)}
+.court-card p{color:var(--muted);line-height:1.65}
+.court-log{margin:18px 0 0;padding-left:1.3rem;display:grid;gap:10px;color:var(--text);line-height:1.55}
+.court-log strong{color:var(--amber)}
+html[data-theme="light"] .court-log strong{color:#b45309}
+.court-slider{display:grid;gap:10px;font-weight:750;color:var(--text);margin:16px 0}
+.court-slider input{width:100%;accent-color:var(--violet)}
+.court-actions{display:flex;flex-wrap:wrap;gap:10px}
+.court-actions .btn{flex:1 1 150px;justify-content:center;text-align:center}
+#courtStatus{font-weight:750;color:var(--text);background:var(--panel2);border:1px dashed var(--border);border-radius:16px;padding:14px 16px}
+@media(max-width:860px){.court-grid{grid-template-columns:1fr}.court-card{padding:20px}}

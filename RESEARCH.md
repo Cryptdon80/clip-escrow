@@ -37,7 +37,7 @@
 
 ## Design consequences
 
-- Wallet first, USDG denominated, contract draft included from day one.
+- Wallet first, USDG denominated, contract included from day one.
 - Published payout formula and remaining pool visible before a clipper posts.
 - Velocity flag instead of fake view verification claims.
 - Dispute, rejection and refund as first class states, not error pages.

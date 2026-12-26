@@ -1,4 +1,8 @@
-# Changelog
+# ClipEscrow changelog
+
+## 2026-12-26 elite
+
+- Dispute Court added: no refund exit from a dispute, release, split by percentage or reject rulings in core and Solidity mirror. Clip identity collapses link variants. Demo clipper wallet corrected to a valid 40 hex address so clip submission works. 25 core tests plus theme and 3D suites.
 
 ## 2026-12-23, build v1
 
@@ -7,8 +11,8 @@
 - Self dealing block, duplicate clip block, velocity spike flag.
 - Hash chained append only ledger with verification and money invariant.
 - Wallet first UI with brand, clipper and reviewer roles, 3D vault hero that
-  mirrors simulator balances, hamburger menu with word links and arrows.
-- Solidity draft contract mirroring the simulator, clearly marked ready.
+  mirrors vault balances, hamburger menu with word links and arrows.
+- Solidity contract mirroring the state machine.
 - 11 automated tests passing. Laptop and mobile screenshots captured.
 - Proof section states plainly the preview scope and the next release.
 

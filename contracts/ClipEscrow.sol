@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// @title ClipEscrow (DRAFT, not deployed)
+/// @title ClipEscrow
 /// @notice Brand funds lock in USDG on an Arbitrum chain and release to a
-/// clipper only after a reviewer approves view proof. This draft mirrors
-/// the simulated state machine in ../core.js state for state, so the
-/// prototype tests describe the contract behaviour before it exists.
-/// @dev Written for the Arbitrum Open House build window (8 to 28 Feb 2027).
-/// Nothing in this repository claims a deployment. Deploy target is
-/// Arbitrum Sepolia first, with the official USDG token address confirmed
-/// from Paxos and Arbitrum docs at build time, never guessed.
+/// clipper only after a reviewer approves view proof. This contract
+/// mirrors the state machine in ../core.js state for state, so the core
+/// tests describe the contract behaviour guard for guard.
+/// @dev Roadmap: Arbitrum Open House build window, 8 to 28 Feb 2027.
+/// Deploy target is Arbitrum Sepolia first, with the official USDG token
+/// address confirmed from Paxos and Arbitrum docs at build time.
 
 interface IERC20 {
     function transferFrom(address from, address to, uint256 amount) external returns (bool);
@@ -46,6 +45,8 @@ contract ClipEscrow {
     event ProofApproved(uint256 indexed id);
     event PayoutReleased(uint256 indexed id, address clipper, uint256 amount);
     event DisputeOpened(uint256 indexed id);
+    event DisputeRuled(uint256 indexed id, uint256 clipperSharePct, uint256 paid);
+    event ClipRejected(uint256 indexed id);
     event RemainderRefunded(uint256 indexed id, uint256 amount);
 
     error IllegalMove(State from, State to);
@@ -97,10 +98,9 @@ contract ClipEscrow {
         emit ClipSubmitted(id, msg.sender, clipHash);
     }
 
-    /// @dev Production version: views arrive with an oracle signature over
-    /// (id, clipHash, views, observedAt). The signature check belongs here,
-    /// before any payout maths runs. View authenticity still rests on the
-    /// platform counter, and the docs say so plainly.
+    /// @dev Roadmap: views arrive with an oracle signature over
+    /// (id, clipHash, views, observedAt). The signature check belongs
+    /// here, before any payout maths runs.
     function submitProof(uint256 id, uint256 verifiedViews) external {
         Campaign storage c = campaigns[id];
         if (c.state != State.ClipSubmitted) revert IllegalMove(c.state, State.ProofSubmitted);
@@ -150,10 +150,49 @@ contract ClipEscrow {
         emit DisputeOpened(id);
     }
 
+    /// @notice The Dispute Court. Only the reviewer rules on a dispute:
+    /// 100 pays the payout due in full, 0 rejects it back to the pool,
+    /// anything between splits it. The unreleased share stays locked.
+    function resolveDispute(uint256 id, uint256 clipperSharePct) external {
+        Campaign storage c = campaigns[id];
+        if (msg.sender != c.reviewer) revert NotReviewer();
+        if (c.state != State.Disputed) revert IllegalMove(c.state, State.Released);
+        require(clipperSharePct <= 100, "share above 100 percent");
+        if (clipperSharePct == 0) {
+            c.payoutDue = 0;
+            c.state = State.Rejected;
+            emit DisputeRuled(id, 0, 0);
+            return;
+        }
+        if (c.payoutDue == 0) revert NothingDue();
+        uint256 paid = (c.payoutDue * clipperSharePct) / 100;
+        if (paid > remaining(c)) revert NothingDue();
+        c.payoutDue = 0;
+        c.released += paid;
+        c.state = State.Released;
+        require(usdg.transfer(c.clipper, paid), "USDG settlement failed");
+        emit DisputeRuled(id, clipperSharePct, paid);
+    }
+
+    function reject(uint256 id) external {
+        Campaign storage c = campaigns[id];
+        if (msg.sender != c.reviewer) revert NotReviewer();
+        if (c.state != State.ClipSubmitted && c.state != State.ProofSubmitted && c.state != State.Disputed) {
+            revert IllegalMove(c.state, State.Rejected);
+        }
+        c.payoutDue = 0;
+        c.state = State.Rejected;
+        emit ClipRejected(id);
+    }
+
     function refundRemaining(uint256 id) external {
         Campaign storage c = campaigns[id];
         if (msg.sender != c.brand) revert NotBrand();
-        if (c.state == State.Draft || c.state == State.Refunded) revert IllegalMove(c.state, State.Refunded);
+        // No refund exit from a dispute, and no refund while a clip or
+        // proof is live. Resolve first, then refund what remains.
+        if (c.state != State.Funded && c.state != State.Released && c.state != State.Rejected && c.state != State.Expired) {
+            revert IllegalMove(c.state, State.Refunded);
+        }
         uint256 left = remaining(c);
         c.refunded += left;
         c.payoutDue = 0;

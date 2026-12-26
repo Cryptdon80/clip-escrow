@@ -49,7 +49,7 @@ test("below the view floor pays zero and cannot be approved", () => {
   C.submitClip(e, { clipperWallet: CLIPPER, url: "https://youtube.com/shorts/low" });
   C.submitProof(e, { verifiedViews: 9000, hoursLive: 24 });
   assert.equal(e.payoutDue, 0);
-  assert.throws(() => C.approve(e), /payout due is zero/);
+  assert.throws(() => C.approve(e), /no payable proof/);
 });
 
 test("per clip cap and remaining pool both bind", () => {
@@ -75,10 +75,12 @@ test("bad wallets and bad budgets are refused", () => {
   assert.throws(() => C.createEscrow({ brandWallet: BRAND, budget: 50, cpm: 1, perClipCap: 60 }), /cannot exceed/);
 });
 
-test("dispute freezes release, refund returns the remainder", () => {
-  const e = approved(50000);
+test("dispute freezes release and refund until a ruling lands", () => {
+  const e = approved(50000); // payout due 75
   C.dispute(e, "Views look botted");
   assert.throws(() => C.release(e), /only possible from APPROVED/);
+  assert.throws(() => C.refundRemaining(e), /Dispute Court/);
+  C.resolveDispute(e, { outcome: "reject", reason: "Traffic did not verify." });
   C.refundRemaining(e);
   assert.equal(e.state, "REFUNDED");
   assert.equal(e.refunded, 500);
@@ -112,4 +114,131 @@ test("second clip can earn from what is left, then refund closes clean", () => {
   assert.equal(e.refunded, 320);
   assert.ok(C.invariant(e));
   assert.throws(() => C.fund(e), /Illegal move/);
+});
+
+function disputed(views) {
+  const e = funded();
+  C.submitClip(e, { clipperWallet: CLIPPER, url: "https://youtube.com/shorts/contested01", platform: "Shorts" });
+  C.submitProof(e, { verifiedViews: views || 80000, hoursLive: 48, source: "platform counter" });
+  C.dispute(e, "Brand contests part of the traffic window.");
+  return e;
+}
+
+test("dispute court: no refund escape from a dispute", () => {
+  const e = disputed();
+  assert.throws(() => C.refundRemaining(e), /Dispute Court/);
+  assert.equal(e.state, "DISPUTED");
+  assert.ok(C.invariant(e));
+});
+
+test("dispute court: split ruling pays the share and keeps the rest held", () => {
+  const e = disputed(); // payout due 120 at the cap
+  const ruling = C.resolveDispute(e, { outcome: "split", clipperSharePct: 60, reason: "Traffic window partly unverifiable." });
+  assert.equal(ruling.paid, 72);
+  assert.equal(ruling.held, 428);
+  assert.equal(e.state, "RELEASED");
+  assert.ok(C.invariant(e));
+  assert.ok(C.verifyLedger(e).ok);
+  C.refundRemaining(e);
+  assert.equal(e.refunded, 428);
+  assert.ok(C.invariant(e));
+});
+
+test("dispute court: release in full and reject to zero", () => {
+  const a = disputed();
+  assert.equal(C.resolveDispute(a, { outcome: "release" }).paid, 120);
+  const b = disputed();
+  const ruling = C.resolveDispute(b, { outcome: "reject", reason: "Proof does not match the counter." });
+  assert.equal(ruling.paid, 0);
+  assert.equal(b.state, "REJECTED");
+  assert.equal(C.remaining(b), 500);
+  assert.ok(C.invariant(b));
+});
+
+test("dispute court: rulings are guarded", () => {
+  const e = funded();
+  assert.throws(() => C.resolveDispute(e, { outcome: "release" }), /only sits on a disputed/);
+  const d = disputed();
+  assert.throws(() => C.resolveDispute(d, { outcome: "split", clipperSharePct: 0 }), /above 0/);
+  assert.throws(() => C.resolveDispute(d, { outcome: "split", clipperSharePct: 140 }), /at most 100/);
+  assert.throws(() => C.resolveDispute(d, { outcome: "whatever" }), /release, split or reject/);
+  assert.equal(d.state, "DISPUTED");
+});
+
+test("clip identity collapses tracking parameters and link variants", () => {
+  const e = funded();
+  C.submitClip(e, { clipperWallet: CLIPPER, url: "https://youtube.com/shorts/abc01?utm_source=share", platform: "Shorts" });
+  C.submitProof(e, { verifiedViews: 80000, hoursLive: 48 });
+  C.approve(e); C.release(e);
+  assert.throws(
+    () => C.submitClip(e, { clipperWallet: CLIPPER, url: "https://www.youtube.com/shorts/abc01/", platform: "Shorts" }),
+    /already submitted/
+  );
+  assert.equal(C.canonicalClipUrl("https://youtu.be/xyz9?si=abc"), C.canonicalClipUrl("https://youtube.com/watch?v=xyz9&utm_medium=x"));
+});
+
+test("approving a dispute with no payable proof is refused, not stuck", () => {
+  const e = funded();
+  C.submitClip(e, { clipperWallet: CLIPPER, url: "https://youtube.com/shorts/noproof1", platform: "Shorts" });
+  C.dispute(e, "Opened before proof.");
+  assert.throws(() => C.approve(e), /no payable proof/);
+  assert.equal(C.resolveDispute(e, { outcome: "reject" }).paid, 0);
+});
+
+test("proof packet binds clip, wallet, views, hours and source", () => {
+  const p = C.proofPacket({ clipUrl: "https://youtube.com/shorts/abc01?utm_source=x", clipperWallet: CLIPPER, verifiedViews: 80000, hoursLive: 48 });
+  assert.equal(p.clip, "youtube.com/shorts/abc01");
+  assert.match(p.code, /^CE-PROOF-[0-9A-F]{8}$/);
+  assert.equal(C.verifyProofPacket(p).ok, true);
+  assert.equal(C.verifyProofPacket({ ...p, verifiedViews: 130000 }).ok, false);
+  assert.equal(C.verifyProofPacket({ ...p, clipper: BRAND }).ok, false);
+});
+
+test("proof packet flags velocity spikes", () => {
+  const p = C.proofPacket({ clipUrl: "https://youtube.com/shorts/spike1", clipperWallet: CLIPPER, verifiedViews: 900000, hoursLive: 2 });
+  assert.equal(p.velocityFlag, true);
+});
+
+test("stress test is deterministic and separates safe pools from dry ones", () => {
+  const opts = { budget: 500, cpm: 1.5, perClipCap: 120, minViews: 10000, clips: 20, medianViews: 40000 };
+  const a = C.stressTest(opts);
+  const b = C.stressTest(opts);
+  assert.deepEqual(a, b);
+  assert.equal(a.exhaustionRate, 100);
+  const safe = C.stressTest({ ...opts, budget: 5000 });
+  assert.equal(safe.exhaustionRate, 0);
+  assert.ok(safe.averagePaid > 0 && safe.averagePaid < 5000);
+});
+
+test("stress test refuses nonsense terms", () => {
+  assert.throws(() => C.stressTest({ budget: 0, cpm: 1.5, perClipCap: 120, clips: 5, medianViews: 1000 }), /positive/);
+});
+
+test("optimistic incremental settlement pays tranches early with holdback", () => {
+  const r = C.incrementalSettlement({ budget: 500, cpm: 1.5, perClipCap: 120, minViews: 10000, readings: [12000, 34000, 61000, 80000], finalViews: 80000 });
+  assert.deepEqual(r.rows.map(x => x.optimisticPaid), [12, 36, 72, 96]);
+  assert.equal(r.holdbackAtLastReading, 24);
+  assert.equal(r.finalRelease, 24);
+  assert.equal(r.clawback, 0);
+});
+
+test("downward correction is absorbed by the holdback first", () => {
+  const r = C.incrementalSettlement({ budget: 500, cpm: 1.5, perClipCap: 120, minViews: 10000, readings: [80000], finalViews: 68000 });
+  assert.equal(r.finalEarned, 102);
+  assert.equal(r.finalRelease, 6);
+  assert.equal(r.clawback, 0);
+  assert.match(r.verdict, /absorbed by the holdback/);
+});
+
+test("deep correction shows exact clawback beyond the holdback", () => {
+  const r = C.incrementalSettlement({ budget: 500, cpm: 1.5, perClipCap: 120, minViews: 10000, readings: [80000], finalViews: 30000 });
+  assert.equal(r.clawback, 51);
+  assert.equal(r.finalRelease, 0);
+});
+
+test("incremental settlement guards its terms", () => {
+  assert.throws(() => C.incrementalSettlement({ budget: 500, cpm: 1.5, perClipCap: 120, readings: [1000], optimisticPct: 100 }), /holdback/);
+  assert.throws(() => C.incrementalSettlement({ budget: 500, cpm: 1.5, perClipCap: 120, readings: [] }), /readings/);
+  const under = C.incrementalSettlement({ budget: 500, cpm: 1.5, perClipCap: 120, minViews: 10000, readings: [5000], finalViews: 5000 });
+  assert.equal(under.paidEarly, 0);
 });

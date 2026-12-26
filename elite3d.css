@@ -1,0 +1,111 @@
+/* Elite 2026-12-26: solid escrow vault 3D.
+   Depth from real geometry: extruded side and top faces, a clip
+   timeline orbit ring, a turning vault dial, layered proof chips and
+   a reflective floor plane. Transform and opacity only. Restrained
+   premium palette, deep navy in dark, soft blue light in light. */
+.v3-stage{position:relative;perspective:1200px;perspective-origin:50% 38%;padding:34px 6px 8px}
+.v3-tilt{transform-style:preserve-3d;will-change:transform;animation:v3sway 11s ease-in-out infinite}
+@keyframes v3sway{0%,100%{transform:rotateY(-9deg) rotateX(4deg) translateY(0)}50%{transform:rotateY(3deg) rotateX(2deg) translateY(-8px)}}
+.v3-stage .vault-card{transform:rotateY(var(--v3ry,0deg)) rotateX(var(--v3rx,0deg));transition:transform .45s cubic-bezier(.2,.9,.25,1);overflow:visible}
+/* Solid extrusion: right side face and top face */
+.v3-stage .vault-card::before{content:"";position:absolute;top:10px;right:-22px;width:22px;height:calc(100% - 20px);
+  background:linear-gradient(180deg,#2b1d6e,#140f38);transform:rotateY(58deg);transform-origin:left center;
+  border-radius:0 18px 18px 0;box-shadow:inset -6px 0 14px rgba(0,0,0,.5)}
+.v3-stage .vault-card::after{content:"";position:absolute;left:14px;top:-20px;width:calc(100% - 28px);height:20px;
+  background:linear-gradient(90deg,#3d2a8f,#1d2a5e 60%,#2b1d6e);transform:rotateX(62deg);transform-origin:bottom center;
+  border-radius:18px 18px 0 0;box-shadow:inset 0 6px 12px rgba(255,255,255,.14)}
+html[data-theme="light"] .v3-stage .vault-card::before{background:linear-gradient(180deg,#4338ca,#1e1b4b)}
+html[data-theme="light"] .v3-stage .vault-card::after{background:linear-gradient(90deg,#6d5cff,#2b3a8f 60%,#4338ca)}
+/* Clip timeline orbit ring */
+.v3-orbit{position:absolute;inset:6px -4px auto;height:78%;transform-style:preserve-3d;transform:rotateX(68deg);
+  animation:v3orbit 26s linear infinite;pointer-events:none;z-index:0}
+@keyframes v3orbit{from{transform:rotateX(68deg) rotateZ(0deg)}to{transform:rotateX(68deg) rotateZ(360deg)}}
+.v3-orbit span{position:absolute;left:50%;top:50%;padding:6px 12px;border-radius:999px;font-size:.72rem;font-weight:850;
+  letter-spacing:.08em;text-transform:uppercase;color:#dbeafe;background:rgba(13,25,56,.88);
+  border:1px solid rgba(56,189,248,.55);box-shadow:0 10px 24px rgba(2,6,23,.45);white-space:nowrap;
+  transform:rotate(calc(var(--i)*60deg)) translateX(min(44vw,215px)) rotate(calc(var(--i)*-60deg))}
+html[data-theme="light"] .v3-orbit span{background:rgba(255,255,255,.94);color:#1e3a8a;border-color:#93c5fd}
+/* Vault dial */
+.v3-dial{position:absolute;top:-30px;left:22px;width:76px;height:76px;border-radius:50%;transform:translateZ(84px);
+  background:radial-gradient(circle at 36% 32%,#475569,#0f172a 68%);border:2px solid rgba(251,191,36,.75);
+  box-shadow:0 20px 36px rgba(2,6,23,.5),inset 0 2px 8px rgba(255,255,255,.35)}
+.v3-dial::before{content:"";position:absolute;inset:7px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(251,191,36,.9) 0deg 3deg,transparent 3deg 30deg);
+  -webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);mask:radial-gradient(circle,transparent 58%,#000 59%);
+  animation:v3dial 14s linear infinite}
+.v3-dial i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#fde68a,#d97706 72%);box-shadow:inset 0 -4px 8px rgba(120,53,15,.55)}
+.v3-dial b{position:absolute;left:50%;top:9px;width:4px;height:20px;margin-left:-2px;border-radius:4px;background:#f8fafc;
+  transform-origin:50% 29px;animation:v3dial 14s linear infinite reverse}
+@keyframes v3dial{to{transform:rotate(360deg)}}
+/* Layered proof chips at real depths */
+.v3-chip{position:absolute;padding:8px 13px;border-radius:999px;font-size:.78rem;font-weight:850;letter-spacing:.02em;
+  box-shadow:0 16px 30px rgba(2,6,23,.42);animation:v3bob 5.5s ease-in-out infinite}
+.v3-chip-proof{right:-8px;top:88px;color:#052e22;background:linear-gradient(145deg,#a7f3d0,#34d399);transform:translateZ(96px)}
+.v3-chip-court{left:-10px;top:150px;color:#451a03;background:linear-gradient(145deg,#fde68a,#f59e0b);transform:translateZ(78px);animation-delay:-2.6s}
+@keyframes v3bob{0%,100%{margin-top:0}50%{margin-top:-9px}}
+/* Reflective floor plane */
+.v3-floor{height:64px;margin:-6px 18px 0;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(56,189,248,.34),rgba(124,92,255,.16) 46%,transparent 72%);
+  transform:rotateX(64deg);filter:none}
+html[data-theme="light"] .v3-floor{background:radial-gradient(ellipse at center,rgba(37,99,235,.28),rgba(124,92,255,.13) 46%,transparent 72%)}
+/* Pause offscreen or hidden: zero animation cost when nobody sees it */
+.v3-paused .v3-tilt,.v3-paused .v3-orbit,.v3-paused .v3-dial::before,.v3-paused .v3-dial b,.v3-paused .v3-chip{animation-play-state:paused}
+/* First mobile screen: compact hero so the solid vault shows at once */
+@media(max-width:900px){
+  .hero{padding-top:22px;gap:8px}
+  .hero h1{font-size:2.42rem;margin-bottom:14px}
+  .hero .lede{font-size:1rem;margin-bottom:18px}
+  .sx-tiles{gap:8px;margin:14px 0}
+  .hero-stats{margin-top:18px}
+  .v3-stage{padding-top:40px}
+  .v3-orbit span{transform:rotate(calc(var(--i)*60deg)) translateX(158px) rotate(calc(var(--i)*-60deg));font-size:.64rem;padding:5px 9px}
+  .v3-dial{width:62px;height:62px;top:-24px;left:14px}
+  .v3-chip-court{left:-2px}
+  .v3-chip-proof{right:-2px}
+  .v3-stage .vault-card::before{right:-13px;width:13px}
+}
+/* Reduced motion fallback: still solid, still layered, no movement */
+@media (prefers-reduced-motion:reduce){
+  .v3-tilt,.v3-orbit,.v3-dial::before,.v3-dial b,.v3-chip,.coin{animation:none!important}
+  .v3-tilt{transform:rotateY(-6deg) rotateX(3deg)}
+  .v3-stage .vault-card{transition:none}
+}
+/* Vault lives inside the word stack hero so the solid 3D is on the
+   first screen, mobile included. Word stack compacts to make room. */
+.cl-hero .v3-stage{width:min(580px,100%);margin:22px auto 4px;z-index:1}
+.cl-hero .stage-note{color:inherit;opacity:.82}
+@media(max-width:900px){
+  .cl-hero{padding:24px 16px 28px!important}
+  .cl-stack{height:152px}
+  .cl-word{height:38px;line-height:38px;font-size:29px}
+  .cl-verb{padding-top:54px!important}
+  .cl-lede{margin-top:12px!important;font-size:15.5px!important}
+  .cl-hero .sx-tiles{margin-top:12px!important}
+  .cl-hero .v3-stage{margin-top:26px;padding-top:34px}
+  .v3-orbit span{transform:rotate(calc(var(--i)*60deg)) translateX(132px) rotate(calc(var(--i)*-60deg))}
+  .v3-chip-court{left:2px}.v3-chip-proof{right:2px}
+  .coin-b{right:2px}
+  .v3-stage .vault-card{padding:20px}
+  .frames span{height:46px}
+  .vault-nums strong{font-size:1.08rem}
+  .vault-nums div{padding:10px}
+}
+/* Chip and dial placement clear of vault text */
+.v3-dial{left:-8px;top:-34px}
+.v3-stage .vault-top{padding-left:56px}
+.v3-chip-proof{top:118px;right:6px}
+.v3-chip-court{left:16px;top:auto;bottom:-16px}
+.lock-badge{left:-8px;bottom:22px}
+@media(min-width:901px){
+  .cl-hero{padding:34px 22px 40px!important}
+  .cl-stack{height:212px}
+  .cl-word{height:42px;line-height:42px}
+  .cl-verb{padding-top:82px!important}
+  .cl-lede{margin-top:14px!important}
+}
+@media(max-width:900px){
+  .v3-dial{left:-2px;top:-26px}
+  .v3-stage .vault-top{padding-left:46px}
+  .lock-badge{left:-2px;width:46px;height:46px}
+}

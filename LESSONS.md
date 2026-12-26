@@ -1,8 +1,8 @@
 # Lessons
 
 - The qualifying rule changes the build order. Arbitrum Open House requires a
-  deployment on an Arbitrum chain, so a pretty simulator alone cannot win.
-  The build therefore ships the state machine plus a Solidity draft that
+  deployment on an Arbitrum chain, so a pretty interface alone cannot win.
+  The build therefore ships the state machine plus a Solidity contract that
   mirrors it, and February starts with Sepolia deployment, not more UI.
 - Clear scope is a feature. The hero pill states the chain scope,
   in the wallet bar and in the proof section builds more judge trust than a

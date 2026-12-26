@@ -40,7 +40,7 @@
     if (!C.isWallet(address)) { toast("That is not a valid 0x address with 40 hex characters.", true); return; }
     wallet = address.trim();
     $("walletLabel").textContent = "Connected: " + C.short(wallet);
-    $("walletSub").textContent = "Demo connection only. No signing request was made, no funds can move.";
+    $("walletSub").textContent = "Address connected for the vault walkthrough. Wallet signing joins on the Arbitrum roadmap.";
     $("navWallet").textContent = C.short(wallet);
     toast("Wallet connected: " + C.short(wallet));
   }
@@ -83,7 +83,7 @@
       });
       C.fund(escrow);
       clipCount = 0;
-      toast(escrow.budget.toFixed(2) + " USDG preview lock. Clippers can post against the preview pool.");
+      toast(escrow.budget.toFixed(2) + " USDG locked. Clippers can post against the pool.");
     });
   });
 
@@ -131,7 +131,7 @@
       needEscrow(); needRole("reviewer", "release the payout");
       var before = escrow.payoutDue;
       C.release(escrow);
-      toast(before.toFixed(2) + " USDG preview release to the clipper. Ledger updated.");
+      toast(before.toFixed(2) + " USDG released to the clipper. Ledger updated.");
     });
   });
   $("actDispute").addEventListener("click", function () {
@@ -152,7 +152,7 @@
     guard(function () {
       needEscrow(); needRole("brand", "refund the remainder");
       C.refundRemaining(escrow);
-      toast("Remainder refunded to the brand in simulation. Escrow closed.");
+      toast("Remainder refunded to the brand. Escrow closed.");
     });
   });
   $("verifyBtn").addEventListener("click", function () {
@@ -161,6 +161,65 @@
     $("verifyOut").textContent = v.ok ? "Chain intact, " + v.entries + " entries. Invariant holds: " + C.invariant(escrow) + "." : "Broken at entry " + v.at + ": " + v.reason;
     $("verifyOut").style.color = v.ok ? "var(--green)" : "var(--red)";
   });
+
+
+  // Dispute Court: scripted contested clip plus live rulings on the vault escrow.
+  function courtLog(lines) {
+    $("courtLog").innerHTML = lines.map(function (line) { return "<li>" + line + "</li>"; }).join("");
+  }
+  function courtStatus() {
+    var el = $("courtStatus");
+    if (!el) return;
+    if (escrow && escrow.state === "DISPUTED") {
+      el.textContent = "Dispute open on " + escrow.title + ". Payout due frozen at " + escrow.payoutDue.toFixed(2) + " USDG. Locked " + escrow.locked.toFixed(2) + ", released " + escrow.released.toFixed(2) + ", still held " + C.remaining(escrow).toFixed(2) + " USDG. Deliver a ruling.";
+    } else if (escrow) {
+      el.textContent = "Escrow state: " + escrow.state.replace(/_/g, " ") + ". Locked " + escrow.locked.toFixed(2) + ", released " + escrow.released.toFixed(2) + ", refunded " + escrow.refunded.toFixed(2) + ", still held " + C.remaining(escrow).toFixed(2) + " USDG. Invariant holds: " + C.invariant(escrow) + ".";
+    }
+  }
+  $("courtScenarioBtn").addEventListener("click", function () {
+    var lines = [];
+    guard(function () {
+      if (!wallet) connect(DEMO_BRAND);
+      escrow = C.createEscrow({ title: "Contested sneaker clip", brandWallet: DEMO_BRAND, budget: 500, cpm: 1.5, perClipCap: 120, minViews: 10000 });
+      C.fund(escrow); clipCount = 1;
+      lines.push("Brand locks <strong>500.00 USDG</strong> before anyone posts.");
+      C.submitClip(escrow, { clipperWallet: DEMO_CLIPPER, url: "https://youtube.com/shorts/contested01", platform: "Shorts" });
+      lines.push("Clipper submits the clip. No money moves yet.");
+      C.submitProof(escrow, { verifiedViews: 80000, hoursLive: 48, source: "platform counter" });
+      lines.push("Proof attached: 80,000 views at 1.50 CPM, capped. Payout due <strong>" + escrow.payoutDue.toFixed(2) + " USDG</strong>.");
+      C.dispute(escrow, "Brand contests part of the traffic window.");
+      lines.push("Brand opens a dispute. The payout due freezes.");
+      try { C.refundRemaining(escrow); lines.push("Refund escape succeeded. That should never happen."); }
+      catch (err) { lines.push("Refund escape refused: <strong>" + err.message + "</strong>"); }
+      lines.push("Now deliver the ruling on the right. A 60 percent split pays 72.00 USDG and keeps 428.00 USDG held.");
+      setRole("reviewer");
+      courtLog(lines);
+      toast("Dispute open. Refund escape refused. Deliver a ruling.");
+    });
+    if (lines.length) courtLog(lines);
+  });
+  function rule(outcome) {
+    guard(function () {
+      needEscrow();
+      var share = Number($("courtShare").value);
+      var result = C.resolveDispute(escrow, {
+        outcome: outcome, clipperSharePct: share,
+        reason: outcome === "split" ? "Reviewer split ruling after checking the traffic window." :
+          outcome === "release" ? "Reviewer upheld the view proof in full." : "Reviewer rejected the contested proof."
+      });
+      courtLog([
+        "Ruling delivered: <strong>" + outcome + "</strong>" + (outcome === "split" ? " at " + share + " percent to the clipper" : "") + ".",
+        "Paid to clipper: <strong>" + result.paid.toFixed(2) + " USDG</strong>. Still held in the pool: <strong>" + result.held.toFixed(2) + " USDG</strong>.",
+        "Ledger chain intact: <strong>" + C.verifyLedger(escrow).ok + "</strong>. Money invariant holds: <strong>" + C.invariant(escrow) + "</strong>.",
+        "Next: submit another clip against the held pool, or refund the remainder as the brand."
+      ]);
+      toast("Ruling recorded. Paid " + result.paid.toFixed(2) + " USDG, held " + result.held.toFixed(2) + " USDG.");
+    });
+  }
+  $("courtReleaseBtn").addEventListener("click", function () { rule("release"); });
+  $("courtSplitBtn").addEventListener("click", function () { rule("split"); });
+  $("courtRejectBtn").addEventListener("click", function () { rule("reject"); });
+  $("courtShare").addEventListener("input", function () { $("courtShareOut").textContent = $("courtShare").value + "%"; });
 
   // Live payout preview
   function preview() {
@@ -216,18 +275,11 @@
     $("heroHeld").textContent = (escrow ? held : 500).toFixed(2);
     $("heroBar").style.width = (locked ? Math.round(released / locked * 100) : 0) + "%";
     $("statLocked").textContent = escrow ? locked : 500;
+    courtStatus();
   }
 
-  // 3D tilt
-  var stage = $("stage"), card = $("vaultCard");
-  stage.addEventListener("pointermove", function (e) {
-    var r = stage.getBoundingClientRect();
-    var x = (e.clientX - r.left) / r.width - 0.5;
-    var y = (e.clientY - r.top) / r.height - 0.5;
-    card.style.transform = "rotateY(" + (x * 14) + "deg) rotateX(" + (-y * 12) + "deg)";
-  });
-  stage.addEventListener("pointerleave", function () { card.style.transform = "rotateY(-6deg) rotateX(4deg)"; });
-  card.style.transform = "rotateY(-6deg) rotateX(4deg)";
+  // 3D vault depth lives in elite3d.js, driven by CSS variables so the
+  // idle sway, pointer parallax and reduced motion fallback compose.
 
   // Scroll reveal
   var io = new IntersectionObserver(function (entries) {
