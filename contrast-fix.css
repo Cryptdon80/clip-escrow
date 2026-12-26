@@ -1,0 +1,43 @@
+/* Contrast repair 26 Dec: solid pills, darker action surfaces, readable words */
+.cl-word{color:#33507e!important}
+html[data-theme="dark"] .cl-word{color:#b9c9ee!important}
+.cl-word.active{color:#8a4b00!important}
+html[data-theme="dark"] .cl-word.active{color:#fbbf24!important}
+.stage-note{color:#33475e}
+html[data-theme="dark"] .stage-note{color:#c3cfe8}
+.state-pill{background:#fff3cf;color:#7a3c00;border-color:#b45309}
+.vault-id{background:#e3f2fb;color:#074a6e;padding:2px 8px;border-radius:8px}
+span.on{background:#7a3c00;color:#ffffff}
+small{background:transparent}
+.btn-primary,.btn.btn-primary,button.active,.role.active,.step{background:#5b3df0!important;color:#ffffff!important}
+.sx-btn{background:#075e86!important;color:#ffffff!important}
+button.active{background:#075e86!important}
+input::placeholder,textarea::placeholder{color:#4c5a72;opacity:1}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#b9c9ee;opacity:1}
+
+/* Compact transparent toggles, label fully visible beside the track */
+input[type="checkbox"],input[type="radio"]{-webkit-appearance:none;appearance:none;width:44px;height:26px;min-width:44px;flex:0 0 44px;margin:0;padding:0;border-radius:999px;cursor:pointer;background:transparent;border:2px solid #5b6b7d;position:relative;transition:background .18s ease,border-color .18s ease}
+input[type="checkbox"]::after,input[type="radio"]::after{content:"";position:absolute;top:50%;left:3px;width:16px;height:16px;border-radius:50%;background:#5b6b7d;transform:translateY(-50%);transition:left .18s ease,background .18s ease}
+input[type="checkbox"]:checked,input[type="radio"]:checked{background:#6d4aff;border-color:#6d4aff}
+input[type="checkbox"]:checked::after,input[type="radio"]:checked::after{left:21px;background:#ffffff}
+input[type="checkbox"]:focus-visible,input[type="radio"]:focus-visible{outline:3px solid #6d4aff;outline-offset:2px}
+html[data-theme="dark"] input[type="checkbox"],html[data-theme="dark"] input[type="radio"]{background:transparent;border-color:#aebfd2}
+html[data-theme="dark"] input[type="checkbox"]::after,html[data-theme="dark"] input[type="radio"]::after{background:#aebfd2}
+html[data-theme="dark"] input[type="checkbox"]:checked,html[data-theme="dark"] input[type="radio"]:checked{background:#6d4aff;border-color:#6d4aff}
+html[data-theme="dark"] input[type="checkbox"]:checked::after,html[data-theme="dark"] input[type="radio"]:checked::after{background:#ffffff}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:#6d4aff;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:#6d4aff}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#ffffff;border:3px solid #6d4aff;box-shadow:0 2px 8px rgba(0,0,0,.30)}
+input[type="range"]::-moz-range-track{height:8px;border-radius:999px;background:#6d4aff}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ffffff;border:3px solid #6d4aff}
+@media (prefers-reduced-motion:reduce){input[type="checkbox"],input[type="radio"],input[type="checkbox"]::after,input[type="radio"]::after{transition:none}}
+.c3-face small{opacity:1;color:#ffffff}
+.c3-face.f-lock{background:#1e40af}
+.c3-face.f-clip{background:#075e86}
+.c3-face.f-proof{background:#92400e}
+.c3-face.f-paid{background:#065f46}
+
+html[data-theme="light"] .cl-word{color:#33507e!important}
+html[data-theme="light"] .cl-word.active{color:#8a4b00!important}
+html[data-theme="light"] .stage-note{color:#2c3e57;opacity:1}
+.state-track span.on{background:#7a3c00;color:#ffffff;border-color:#7a3c00}
